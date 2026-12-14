@@ -357,6 +357,42 @@ double density_functions_pool(galaxy *gal, double radius, double theta,
     density = gal->comp_scale_dens[component] *
               (pow(1.0 + m * m, -3.0 * alpha / 2.0));
     break;
+  case 21:
+    // Ferrers bar (triaxial ellipsoid with a compact support)
+    //   rho = rho_0 * (1 - m^2)^n   for m < 1, 0 otherwise
+    //   m^2 = (x/a)^2 + (y/b)^2 + (z/c)^2
+    // The bar major axis lies along the x axis. The semi-axes are
+    //   a = scale_length * flatx
+    //   b = scale_length * flaty
+    //   c = scale_length * flatz
+    // and the Ferrers index n is read from alpha_struct (n=0 uniform,
+    // n=1 and n=2 are the most common choices).
+    if (strcmp(gal->comp_profile_name[component], "") == 0)
+      strcpy(gal->comp_profile_name[component], "       Ferrers bar       ");
+    if (m < 1.0) {
+      density =
+          gal->comp_scale_dens[component] * pow(1.0 - m * m, max(alpha, 0.0));
+    } else {
+      density = 0.;
+    }
+    break;
+  case 22:
+    // Exponential bar with a boxy/elliptical planar shape and sech^2
+    // vertical profile
+    //   rho = rho_0 * exp(-R_c) / cosh^2(z/c)
+    //   R_c = ( |x/a|^c_box + |y/b|^c_box )^(1/c_box)
+    // c_box is read from alpha_struct (c_box=2 elliptical, c_box>2 boxy,
+    // c_box<2 discy). Defaults to 2 if alpha_struct is not positive.
+    if (strcmp(gal->comp_profile_name[component], "") == 0)
+      strcpy(gal->comp_profile_name[component], "    Exponential bar      ");
+    {
+      double c_box = (alpha > 0.) ? alpha : 2.0;
+      double r_box = pow(pow(fabs(x / hx), c_box) + pow(fabs(y / hy), c_box),
+                         1.0 / c_box);
+      density = gal->comp_scale_dens[component] * exp(-r_box) /
+                pow(cosh(z / hz), 2.0);
+    }
+    break;
   default:
     fprintf(stderr, "[Error] model%d=%d is not a valid value\n", component + 1,
             model);

@@ -1,0 +1,140 @@
+###################################################################
+# Barred galaxy: NFW halo + exponential disk + Ferrers bar + bulge
+# Uses density models 21 (Ferrers bar) / 22 (exponential boxy bar)
+###################################################################
+
+###################
+# Global parameters
+###################
+# Virial velocity of the galaxy [km/s]
+v200 			        160.0
+# Halo spin parameter
+lambda		 	        0.04
+# Refinement level of the potential grid
+level_coarse		    	7
+# Refinement levels of the auxiliary grids
+level_grid_mid_dens		7
+level_grid_turb		    	7
+level_grid_dens_fluct 		7
+# Size of the nested potential grids [kpc]
+# dx = boxsize1/2^(level_coarse+n): 0.78, 0.39, 0.20 kpc
+# The 3rd box (12 kpc) fully contains the bar (a ~ 4.5 kpc)
+boxsize1		     	100.0
+boxsize2	 	        24.0
+boxsize3	 	        12.0
+# Seed for the random number generator
+seed			        1246
+# Multiple-try MCMC (helps with the hard edge of the bar)
+mcmc_ntry		        10
+# No gas -> no hydrostatic equilibrium iterations
+hydro_eq_niter			0
+
+#######################
+# Component 1: Halo
+#######################
+mass_frac1		        0.90
+npart1			        2000000
+npart_pot1              	2000000
+# 8 = NFW
+model1			        8
+scale_length1		    	1.
+concentration1		    	12.0
+cut1			        50.
+mcmc_step1		        0.10
+vmax_esc1		        5.0
+# Particles type (GADGET format -- 0=Gas,1=Halo,2=Disk,3=Bulge)
+type1			        1
+stream_fraction1	    	0.00
+jeans_mass_cut1		    	0
+
+################################
+# Component 2: Stellar disk
+################################
+mass_frac2		        0.040
+npart2			        800000
+npart_pot2              	800000
+# 1 = Exponential disk + sech z-profile
+model2			        1
+# Disk scale length [kpc]
+scale_length2		    	3.0
+cut2			        15.0
+flatx2			        1.00
+flaty2			        1.00
+flatz2			        0.10
+flatx_cut2              	1.00
+flaty_cut2              	1.00
+flatz_cut2              	0.10
+mcmc_step2		        0.05
+type2			        2
+stream_fraction2	    	1.00
+# Epicycle approximation in the Jeans equations
+epicycle2		        1
+# Minimal value for the Toomre parameter
+# A higher value makes the disk hotter and delays its own instabilities
+# so the imposed bar is not disrupted at the very beginning
+Q_lim2			        1.3
+min_age2                	0.
+metal2                  	0.01
+jeans_mass_cut2		    	1
+
+################################
+# Component 3: Stellar bar
+################################
+# Bar mass fraction of the virial mass
+mass_frac3		        0.012
+npart3			        400000
+npart_pot3              	400000
+# 21 = Ferrers bar   rho = rho_0 (1 - m^2)^n   [m<1]
+# 22 = Exponential bar with boxy/elliptical shape and sech^2 z-profile
+model3			        21
+# Ferrers bar semi-axes [kpc]:
+#   a = scale_length3 * flatx3   (major axis, lies along x)
+#   b = scale_length3 * flaty3
+#   c = scale_length3 * flatz3
+# Here: a=4.5 kpc, b=1.35 kpc, c=0.68 kpc
+scale_length3		    	4.5
+flatx3			        1.00
+flaty3			        0.30
+flatz3			        0.15
+# Cut ellipsoid: keep it slightly larger than the bar itself
+# (cut3 must be > scale_length3, since the cut has the same shape as the bar)
+cut3			        5.4
+flatx_cut3              	1.00
+flaty_cut3              	0.30
+flatz_cut3              	0.15
+# Ferrers index n (model 21)  /  box exponent c (model 22: 2=ellipse, >2 boxy)
+alpha_struct3		        2.0
+mcmc_step3		        0.05
+# Same Gadget particle type as the disk. In the IC file the bar IDs come
+# right after the disk IDs, so they can be separated with the ID range
+type3			        2
+stream_fraction3	    	1.00
+epicycle3		        1
+# A hot bar is less prone to clumping/artificial fragmentation
+Q_lim3			        1.5
+min_age3                	0.
+metal3                  	0.01
+jeans_mass_cut3		    	1
+# Gravitational softening [kpc] (default is 0.05*scale_length)
+softening3                      0.10
+# Optional: rotate this component around the z axis, i.e. change the angle
+# between the bar major axis and the x axis (angle in degrees)
+#theta_sph3		        0.0
+
+############################
+# Component 4: Stellar bulge
+############################
+mass_frac4		        0.006
+npart4			        200000
+npart_pot4              	200000
+# 4 = Hernquist
+model4			        4
+scale_length4		    	0.7
+cut4			        4.0
+flatz4			        0.80
+mcmc_step4		        0.3
+vmax_esc4		        2.0
+type4			        3
+stream_fraction4	    	0.3
+min_age4                	50.
+metal4                  	0.01
